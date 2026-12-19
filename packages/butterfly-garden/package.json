@@ -1,0 +1,52 @@
+{
+  "name": "butterfly-garden",
+  "version": "1.0.0",
+  "description": "Elegant, procedurally rendered butterflies for the web.",
+  "type": "module",
+  "main": "./dist/butterfly-garden.cjs",
+  "module": "./dist/butterfly-garden.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/butterfly-garden.js",
+      "require": "./dist/butterfly-garden.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "test": "vitest run",
+    "lint": "eslint src tests --ext .ts"
+  },
+  "keywords": [
+    "butterfly",
+    "canvas",
+    "animation",
+    "decorative",
+    "procedural",
+    "butterflies"
+  ],
+  "author": "Vidhi Bhutia",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vidhi-bhutia/butterfly-garden.git"
+  },
+  "homepage": "https://github.com/Vidhi-bhutia/butterfly-garden",
+  "bugs": {
+    "url": "https://github.com/Vidhi-bhutia/butterfly-garden/issues"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "vite-plugin-dts": "^4.5.4",
+    "vitest": "^4.0.15",
+    "eslint": "^9.39.1",
+    "@typescript-eslint/parser": "^8.48.1",
+    "@typescript-eslint/eslint-plugin": "^8.48.1"
+  }
+}
