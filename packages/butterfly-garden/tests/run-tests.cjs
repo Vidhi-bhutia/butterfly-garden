@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const pkg = require("../dist/cjs/butterfly-garden.cjs");
+const pkg = require("..");
 
 assert.equal(pkg.defaultConfig.count, 20);
 assert.equal(pkg.defaultConfig.theme, "garden");
@@ -23,4 +23,11 @@ assert.equal(pkg.SPECIES_NAMES.length, 12);
 assert.equal(new Set(pkg.SPECIES_NAMES.map((name) => pkg.SPECIES[name].shape)).size, 12);
 assert.equal(pkg.THEMES.garden.length, 3);
 
-console.log("9 configuration and species tests passed.");
+import("butterfly-garden").then((esm) => {
+  assert.equal(typeof esm.createButterflies, "function");
+  assert.equal(esm.defaultConfig.count, 20);
+  console.log("Configuration, species, and package entry-point tests passed.");
+}).catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

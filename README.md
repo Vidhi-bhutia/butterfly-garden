@@ -90,17 +90,21 @@ garden.updateConfig({ count: 15, theme: "midnight" });
 
 ## Publishing
 
-The package is configured for manual npm publication. Before publishing:
+The package builds its distributable files automatically during `npm pack` and
+`npm publish`. Before publishing, verify the npm account and check the package
+name is still available:
 
 ```bash
 npm install
-npm run build
+npm whoami
 npm run test
 npm pack --workspace=butterfly-garden --dry-run
 npm publish --workspace=butterfly-garden --access public
 ```
 
-Do not publish without separately confirming the npm package name is available.
+The dry run should include the package README, MIT license, ESM and CommonJS
+entry points, and TypeScript declarations. Do not publish until the package
+name and npm account are confirmed.
 
 ## Author
 

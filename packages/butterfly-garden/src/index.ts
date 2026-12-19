@@ -77,7 +77,7 @@ function random(seed: number): () => number {
   };
 }
 
-function tintColor(color: string, amount = 0.42): string | null {
+function tintColor(color: string, amount = 0.32): string | null {
   const hex = color.replace("#", "");
   const expanded = hex.length === 3 ? hex.split("").map((part) => part + part).join("") : hex;
   if (!/^[\da-f]{6}$/i.test(expanded)) return null;
@@ -332,22 +332,25 @@ export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
     const foreSpan = [41, 44, 37, 43, 39, 42, 38, 43, 41, 44, 37, 42][shape] ?? 41;
     const hindLength = [40, 38, 42, 40, 41, 37, 40, 38, 41, 39, 36, 40][shape] ?? 40;
     const hindSpan = [42, 45, 40, 43, 46, 42, 44, 40, 43, 46, 39, 44][shape] ?? 42;
-    const sweep = [0.92, 0.84, 1.03, 0.96, 0.88, 0.98, 1.02, 0.94, 1.08, 0.86, 0.9, 1.0][shape] ?? 0.92;
     ctx.beginPath();
     if (fore) {
-      ctx.moveTo(3, -4);
-      ctx.bezierCurveTo(foreLength * 0.14, -foreSpan * 0.55, foreLength * 0.47, -foreSpan * 1.12, foreLength * 0.78, -foreSpan * 1.03);
-      ctx.quadraticCurveTo(foreLength * sweep, -foreSpan * 1.01, foreLength * sweep * 1.04, -foreSpan * 0.78);
-      ctx.bezierCurveTo(foreLength * 1.08, -foreSpan * 0.52, foreLength * 0.98, -foreSpan * 0.22, foreLength * 0.82, -foreSpan * 0.05);
-      ctx.bezierCurveTo(foreLength * 0.62, 3, foreLength * 0.25, 5, 3, -4);
+      ctx.moveTo(2, -3);
+      ctx.bezierCurveTo(foreLength * 0.14, -foreSpan * 0.18, foreLength * 0.32, -foreSpan * 0.89, foreLength * 0.6, -foreSpan * 1.02);
+      ctx.bezierCurveTo(foreLength * 0.8, -foreSpan * 1.11, foreLength * 1.03, -foreSpan * 0.96, foreLength * 0.98, -foreSpan * 0.75);
+      ctx.bezierCurveTo(foreLength * 0.94, -foreSpan * 0.5, foreLength * 0.82, -foreSpan * 0.25, foreLength * 0.66, -foreSpan * 0.12);
+      ctx.bezierCurveTo(foreLength * 0.42, foreSpan * 0.02, foreLength * 0.16, foreSpan * 0.04, 2, -3);
     } else {
-      ctx.moveTo(3, 3);
-      ctx.bezierCurveTo(hindLength * 0.28, 7, hindLength * 0.78, hindSpan * 0.22, hindLength * 0.98, hindSpan * 0.62);
-      ctx.bezierCurveTo(hindLength * 1.1, hindSpan * 0.82, hindLength * 0.98, hindSpan * 0.98, hindLength * 0.83, hindSpan);
-      ctx.bezierCurveTo(hindLength * 0.74, hindSpan * 0.99, hindLength * 0.73, hindSpan * 0.77, hindLength * 0.64, hindSpan * 0.78);
-      ctx.bezierCurveTo(hindLength * 0.53, hindSpan * 0.78, hindLength * 0.55, hindSpan * (tail ? 1.18 : 1.08), hindLength * 0.42, hindSpan * (tail ? 1.16 : 1.05));
-      ctx.bezierCurveTo(hindLength * 0.32, hindSpan * 1.02, hindLength * 0.29, hindSpan * 0.8, hindLength * 0.2, hindSpan * 0.79);
-      ctx.bezierCurveTo(hindLength * 0.08, hindSpan * 0.76, hindLength * 0.03, hindSpan * 0.4, 3, 3);
+      ctx.moveTo(2, 2);
+      ctx.bezierCurveTo(hindLength * 0.24, hindSpan * 0.08, hindLength * 0.68, hindSpan * 0.16, hindLength * 0.91, hindSpan * 0.5);
+      ctx.bezierCurveTo(hindLength * 1.08, hindSpan * 0.74, hindLength * 1.02, hindSpan * 0.96, hindLength * 0.84, hindSpan * 0.98);
+      ctx.bezierCurveTo(hindLength * 0.76, hindSpan * 1.02, hindLength * 0.73, hindSpan * 0.83, hindLength * 0.64, hindSpan * 0.84);
+      if (tail) {
+        ctx.bezierCurveTo(hindLength * 0.54, hindSpan * 0.85, hindLength * 0.51, hindSpan * 1.1, hindLength * 0.4, hindSpan * 1.04);
+      } else {
+        ctx.bezierCurveTo(hindLength * 0.52, hindSpan * 0.91, hindLength * 0.47, hindSpan * 1.04, hindLength * 0.37, hindSpan * 1.01);
+      }
+      ctx.bezierCurveTo(hindLength * 0.26, hindSpan * 0.98, hindLength * 0.25, hindSpan * 0.8, hindLength * 0.15, hindSpan * 0.81);
+      ctx.bezierCurveTo(hindLength * 0.04, hindSpan * 0.76, hindLength * 0.03, hindSpan * 0.4, 2, 2);
     }
     ctx.closePath();
   }
@@ -371,7 +374,7 @@ export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
     const paintWing = (side: number, fore: boolean) => {
       const wingPhase = phase + (fore ? 0 : 0.34) + side * 0.035;
       const flap = (Math.sin(wingPhase) + 1) * 0.5 * flapAmount;
-      const projection = 0.7 + (1 - flap) * 0.3;
+      const projection = 0.82 + (1 - flap) * 0.18;
       const length = fore
         ? ([57, 55, 61, 58, 56, 52, 58, 56, 60, 55, 53, 59][species.shape] ?? 57)
         : ([40, 38, 42, 40, 41, 37, 40, 38, 41, 39, 36, 40][species.shape] ?? 40);
@@ -382,8 +385,9 @@ export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
       drawingContext.save();
       drawingContext.translate(0, fore ? -2 : 3);
       drawingContext.rotate(side * (b.bank * 0.22 + (fore ? -0.035 : 0.04)));
-      drawingContext.scale(side * projection, 1);
-      wingPath(drawingContext, fore, species.shape, species.tail);
+      drawingContext.scale(side * projection * (fore ? 1.14 : 0.96), fore ? 1.06 : 0.98);
+      const showTail = species.tail && (config.style === "realistic" || config.style === "3d");
+      wingPath(drawingContext, fore, species.shape, showTail);
 
       const gradient = drawingContext.createLinearGradient(4, fore ? -span : 4, length, fore ? 5 : span);
       gradient.addColorStop(0, accent);
@@ -395,10 +399,9 @@ export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
 
       drawingContext.save();
       drawingContext.clip();
-      drawingContext.globalAlpha = alpha * 0.68;
-      drawingContext.strokeStyle = species.shape === 6 ? accent : "#4B3431";
-      drawingContext.lineWidth = 1.2;
-      drawingContext.globalAlpha = alpha * 0.48;
+      drawingContext.globalAlpha = alpha * 0.58;
+      drawingContext.strokeStyle = accent;
+      drawingContext.lineWidth = 1.1;
       const veinCount = fore ? 7 : 6;
       for (let i = 0; i < veinCount; i++) {
         const ratio = (i + 1) / (veinCount + 1);
@@ -418,7 +421,7 @@ export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
       const marking = species.shape % 3;
       if (fore) {
         if (marking === 0) {
-          for (const [spotX, spotY, radius] of [[length * 0.58, -span * 0.45, 2.1], [length * 0.76, -span * 0.27, 1.65]] as const) {
+          for (const [spotX, spotY, radius] of [[length * 0.58, -span * 0.45, 2.8], [length * 0.76, -span * 0.27, 2.2]] as const) {
             drawingContext.beginPath();
             drawingContext.ellipse(spotX, spotY, radius, radius * 1.35, -0.3, 0, Math.PI * 2);
             drawingContext.fill();
@@ -434,20 +437,20 @@ export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
         } else {
           for (let spot = 0; spot < 3; spot++) {
             drawingContext.beginPath();
-            drawingContext.arc(length * (0.48 + spot * 0.14), -span * (0.36 - spot * 0.08), 1.45, 0, Math.PI * 2);
+            drawingContext.arc(length * (0.48 + spot * 0.14), -span * (0.36 - spot * 0.08), 2.1, 0, Math.PI * 2);
             drawingContext.fill();
           }
         }
       } else {
         const eyeX = length * 0.72;
         const eyeY = span * 0.76;
-        drawingContext.lineWidth = 1.3;
+        drawingContext.lineWidth = 1.6;
         drawingContext.beginPath();
-        drawingContext.ellipse(eyeX, eyeY, 4, 5.2, 0.18, 0, Math.PI * 2);
+        drawingContext.ellipse(eyeX, eyeY, 6.2, 7.4, 0.18, 0, Math.PI * 2);
         drawingContext.stroke();
         if (marking === 2) {
           drawingContext.beginPath();
-          drawingContext.ellipse(eyeX, eyeY, 6, 7.3, 0.18, 0, Math.PI * 2);
+          drawingContext.ellipse(eyeX, eyeY, 8.1, 9.5, 0.18, 0, Math.PI * 2);
           drawingContext.stroke();
         }
         drawingContext.fillStyle = b.color;
@@ -493,47 +496,48 @@ export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
     drawingContext.shadowBlur = 0;
     drawingContext.fillStyle = "#241F1D";
     drawingContext.beginPath();
-    drawingContext.moveTo(0, -2);
-    drawingContext.bezierCurveTo(-3.3, 5, -3.1, 19, 0, 27);
-    drawingContext.bezierCurveTo(3.1, 19, 3.3, 5, 0, -2);
+    drawingContext.moveTo(0, -1);
+    drawingContext.bezierCurveTo(-2.1, 5, -2.1, 17, -1.4, 23);
+    drawingContext.quadraticCurveTo(0, 28, 1.4, 23);
+    drawingContext.bezierCurveTo(2.1, 17, 2.1, 5, 0, -1);
     drawingContext.fill();
     drawingContext.fillStyle = "#302725";
     drawingContext.beginPath();
-    drawingContext.ellipse(0, -2, 5, 8, 0, 0, Math.PI * 2);
+    drawingContext.ellipse(0, -2, 3.5, 5.5, 0, 0, Math.PI * 2);
     drawingContext.fill();
     drawingContext.fillStyle = "#29231F";
     drawingContext.beginPath();
-    drawingContext.arc(0, -13, 4.1, 0, Math.PI * 2);
+    drawingContext.arc(0, -11, 3, 0, Math.PI * 2);
     drawingContext.fill();
     drawingContext.fillStyle = "#E8D5B2";
     for (const side of [-1, 1]) {
       drawingContext.beginPath();
-      drawingContext.arc(side * 2.5, -14, 0.8, 0, Math.PI * 2);
+      drawingContext.arc(side * 1.8, -12, 0.55, 0, Math.PI * 2);
       drawingContext.fill();
     }
 
-    drawingContext.strokeStyle = accent;
-    drawingContext.lineWidth = 1.05;
-    drawingContext.globalAlpha = alpha * 0.78;
+    drawingContext.strokeStyle = "#55483E";
+    drawingContext.lineWidth = 0.8;
+    drawingContext.globalAlpha = alpha * 0.48;
     for (let segment = 0; segment < 6; segment++) {
       const y = 2 + segment * 3.5;
       drawingContext.beginPath();
-      drawingContext.moveTo(-2.5, y);
-      drawingContext.quadraticCurveTo(0, y + 1.2, 2.5, y);
+      drawingContext.moveTo(-1.6, y);
+      drawingContext.quadraticCurveTo(0, y + 1.2, 1.6, y);
       drawingContext.stroke();
     }
     for (const side of [-1, 1]) {
       drawingContext.beginPath();
-      drawingContext.moveTo(side * 1.8, -15);
+      drawingContext.moveTo(side * 1.3, -13);
       drawingContext.bezierCurveTo(
-        side * 7, -27 + Math.sin(t * 0.004 + b.seed) * 0.9,
-        side * 18, -39,
-        side * 29, -43
+        side * 4, -19 + Math.sin(t * 0.004 + b.seed) * 0.5,
+        side * 9, -25,
+        side * 14, -27
       );
       drawingContext.stroke();
       drawingContext.fillStyle = "#D2B989";
       drawingContext.beginPath();
-      drawingContext.ellipse(side * 29, -43, 1.2, 2.4, side * -0.3, 0, Math.PI * 2);
+      drawingContext.ellipse(side * 14, -27, 0.9, 1.7, side * -0.3, 0, Math.PI * 2);
       drawingContext.fill();
     }
     drawingContext.strokeStyle = "#493C33";
@@ -543,8 +547,8 @@ export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
       for (let leg = 0; leg < 3; leg++) {
         const y = -1 + leg * 3.6;
         drawingContext.beginPath();
-        drawingContext.moveTo(side * 2.5, y);
-        drawingContext.quadraticCurveTo(side * 7, y + 3, side * (10 + leg), y + 7);
+        drawingContext.moveTo(side * 1.8, y);
+        drawingContext.quadraticCurveTo(side * 3.6, y + 2.2, side * (5 + leg), y + 4.6);
         drawingContext.stroke();
       }
     }
