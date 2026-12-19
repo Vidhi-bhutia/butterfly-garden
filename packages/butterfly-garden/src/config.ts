@@ -1,4 +1,4 @@
-import { SPECIES_NAMES, THEMES } from "./species";
+import { SPECIES_NAMES, THEMES } from "./species.js";
 import type { ButterflyConfig, ConfigUpdate } from "./types";
 
 export const defaultConfig: ButterflyConfig = {

@@ -3,14 +3,14 @@
   "version": "1.0.0",
   "description": "Elegant, procedurally rendered butterflies for the web.",
   "type": "module",
-  "main": "./dist/butterfly-garden.cjs",
+  "main": "./dist/cjs/butterfly-garden.cjs",
   "module": "./dist/butterfly-garden.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/butterfly-garden.js",
-      "require": "./dist/butterfly-garden.cjs"
+      "require": "./dist/cjs/butterfly-garden.cjs"
     }
   },
   "files": [
@@ -18,9 +18,9 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
-    "test": "vitest run",
-    "lint": "eslint src tests --ext .ts"
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').copyFileSync('dist/index.js','dist/butterfly-garden.js');require('fs').copyFileSync('dist/cjs/index.js','dist/cjs/butterfly-garden.cjs');require('fs').writeFileSync('dist/cjs/package.json', '{\\\"type\\\":\\\"commonjs\\\"}')\"",
+    "test": "npm run build && node tests/run-tests.cjs",
+    "lint": "eslint src tests"
   },
   "keywords": [
     "butterfly",

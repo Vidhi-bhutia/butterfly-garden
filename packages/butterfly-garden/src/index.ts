@@ -1,12 +1,13 @@
-import { defaultConfig, mergeConfig, speciesForTheme, validateConfig } from "./config";
-import { SPECIES } from "./species";
+import { defaultConfig, mergeConfig, speciesForTheme, validateConfig } from "./config.js";
+import { SPECIES } from "./species.js";
 import type {
   ButterflyConfig, ConfigUpdate, ButterflyEvent, ButterflyEventCallback,
-  ButterflyStats, SpeciesName, ButterflyState
+  ButterflyStats, SpeciesName, ButterflyState, ButterflyEventPayload
 } from "./types";
 
 export { SPECIES };
-export { SPECIES_NAMES, THEMES } from "./species";
+export { SPECIES_NAMES, THEMES } from "./species.js";
+export { defaultConfig, mergeConfig, validateConfig, speciesForTheme } from "./config.js";
 export type * from "./types";
 
 interface Butterfly {
@@ -72,14 +73,14 @@ function random(seed: number): () => number {
   };
 }
 
-export function createButterflies(input: Partial<ButterflyConfig> = {}): ButterflyGarden {
+export function createButterflies(input: ConfigUpdate = {}): ButterflyGarden {
   if (typeof window === "undefined" || typeof document === "undefined")
     throw new Error("Butterfly Garden is browser-only. Use the returned API after the component mounts.");
 
   const initial = mergeConfig({ ...defaultConfig }, input as ConfigUpdate);
   validateConfig(initial);
   const container = resolveContainer(initial.container);
-  let config = { ...initial, container };
+  let config: ButterflyConfig = { ...initial, container };
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.position = container === document.body ? "fixed" : "absolute";
@@ -97,11 +98,11 @@ export function createButterflies(input: Partial<ButterflyConfig> = {}): Butterf
 
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Butterfly Garden: Canvas 2D is not supported by this browser.");
+  const drawingContext = context;
   const butterflies: Butterfly[] = [];
   const listeners: Record<ButterflyEvent, ButterflyEventCallback[]> = { ready: [], land: [], takeoff: [], scatter: [] };
   let frame = 0;
   let running = false;
-  let started = false;
   let lastTime = 0;
   let fpsLast = performance.now();
   let fpsFrames = 0;
@@ -130,7 +131,7 @@ export function createButterflies(input: Partial<ButterflyConfig> = {}): Butterf
     canvas.height = Math.round(height * dpr);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawingContext.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   function makeButterfly(fromEdge = false): Butterfly {
@@ -177,7 +178,7 @@ export function createButterflies(input: Partial<ButterflyConfig> = {}): Butterf
     while (butterflies.length > count) butterflies.pop();
   }
 
-  function choosePerch(b: Butterfly): Element | null {
+  function choosePerch(): Element | null {
     if (!config.resting.enabled) return null;
     const elements = Array.from(document.querySelectorAll(config.resting.elements.join(",")))
       .filter((element): element is HTMLElement => {
@@ -262,7 +263,7 @@ export function createButterflies(input: Partial<ButterflyConfig> = {}): Butterf
       if (b.state === "GLIDING" && rnd() < dt * 0.7) b.state = "FLYING";
 
       if (b.state === "FLYING" && rnd() < dt * 0.003 && config.resting.enabled) {
-        const perch = choosePerch(b);
+        const perch = choosePerch();
         if (perch) {
           b.perch = perch;
           b.state = "APPROACHING_PERCH";
@@ -317,86 +318,86 @@ export function createButterflies(input: Partial<ButterflyConfig> = {}): Butterf
     const species = SPECIES[b.species];
     const scale = b.size / 60;
     const flap = Math.cos(b.wingPhase) * (b.state === "RESTING" ? 0.16 : b.state === "GLIDING" ? 0.28 : 0.72);
-    context.save();
-    context.translate(b.x, b.y);
-    context.rotate(b.heading + Math.PI / 2);
-    context.scale(scale, scale);
+    drawingContext.save();
+    drawingContext.translate(b.x, b.y);
+    drawingContext.rotate(b.heading + Math.PI / 2);
+    drawingContext.scale(scale, scale);
 
     if (config.effects.wingGlow) {
-      context.shadowColor = b.color;
-      context.shadowBlur = config.effects.glowRadius * (0.5 + Math.abs(flap) * 0.5);
+      drawingContext.shadowColor = b.color;
+      drawingContext.shadowBlur = config.effects.glowRadius * (0.5 + Math.abs(flap) * 0.5);
     }
-    context.globalAlpha = 0.72 + b.depth * 0.28;
+    drawingContext.globalAlpha = 0.72 + b.depth * 0.28;
 
     for (const side of [-1, 1]) {
-      context.save();
-      context.scale(side, 1);
-      context.rotate(flap * 0.42);
+      drawingContext.save();
+      drawingContext.scale(side, 1);
+      drawingContext.rotate(flap * 0.42);
 
-      wingPath(context, 1, true, species.shape);
-      const gradient = context.createLinearGradient(0, -38, 34, 15);
+      wingPath(drawingContext, 1, true, species.shape);
+      const gradient = drawingContext.createLinearGradient(0, -38, 34, 15);
       gradient.addColorStop(0, b.color);
       gradient.addColorStop(0.72, b.color);
       gradient.addColorStop(1, species.secondary);
-      context.fillStyle = gradient;
-      context.fill();
-      context.globalAlpha *= 0.72;
-      context.strokeStyle = species.secondary;
-      context.lineWidth = 1.2;
-      context.stroke();
+      drawingContext.fillStyle = gradient;
+      drawingContext.fill();
+      drawingContext.globalAlpha *= 0.72;
+      drawingContext.strokeStyle = species.secondary;
+      drawingContext.lineWidth = 1.2;
+      drawingContext.stroke();
 
-      wingPath(context, 1, false, species.shape);
-      context.fillStyle = species.secondary;
-      context.globalAlpha = 0.55 + b.depth * 0.25;
-      context.fill();
-      context.strokeStyle = b.color;
-      context.lineWidth = 0.9;
-      context.stroke();
-      context.restore();
+      wingPath(drawingContext, 1, false, species.shape);
+      drawingContext.fillStyle = species.secondary;
+      drawingContext.globalAlpha = 0.55 + b.depth * 0.25;
+      drawingContext.fill();
+      drawingContext.strokeStyle = b.color;
+      drawingContext.lineWidth = 0.9;
+      drawingContext.stroke();
+      drawingContext.restore();
     }
 
-    context.shadowBlur = 0;
-    context.globalAlpha = 1;
-    context.lineWidth = 0.65;
-    context.strokeStyle = species.secondary;
+    drawingContext.shadowBlur = 0;
+    drawingContext.globalAlpha = 1;
+    drawingContext.lineWidth = 0.65;
+    drawingContext.strokeStyle = species.secondary;
     for (const side of [-1, 1]) {
-      context.beginPath();
-      context.moveTo(side * 3, -2);
-      context.quadraticCurveTo(side * 14, -12, side * 29, -19);
-      context.moveTo(side * 4, 7);
-      context.quadraticCurveTo(side * 15, 22, side * 23, 34);
-      context.stroke();
+      drawingContext.beginPath();
+      drawingContext.moveTo(side * 3, -2);
+      drawingContext.quadraticCurveTo(side * 14, -12, side * 29, -19);
+      drawingContext.moveTo(side * 4, 7);
+      drawingContext.quadraticCurveTo(side * 15, 22, side * 23, 34);
+      drawingContext.stroke();
     }
 
-    context.fillStyle = "#201C19";
-    context.beginPath();
-    context.ellipse(0, 2, 4.2, 16, 0, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = species.secondary;
-    context.beginPath();
-    context.ellipse(0, 1, 7, 8, 0, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = "#24211F";
-    context.beginPath();
-    context.arc(0, -10, 5, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = "#EDE8DE";
-    context.globalAlpha = 0.75;
+    drawingContext.fillStyle = "#201C19";
+    drawingContext.beginPath();
+    drawingContext.ellipse(0, 2, 4.2, 16, 0, 0, Math.PI * 2);
+    drawingContext.fill();
+    drawingContext.fillStyle = species.secondary;
+    drawingContext.beginPath();
+    drawingContext.ellipse(0, 1, 7, 8, 0, 0, Math.PI * 2);
+    drawingContext.fill();
+    drawingContext.fillStyle = "#24211F";
+    drawingContext.beginPath();
+    drawingContext.arc(0, -10, 5, 0, Math.PI * 2);
+    drawingContext.fill();
+    drawingContext.fillStyle = "#EDE8DE";
+    drawingContext.globalAlpha = 0.75;
     for (let i = -10; i <= 12; i += 5) {
-      context.beginPath();
-      context.ellipse(0, i, 4.8, 1.2, 0, 0, Math.PI * 2);
-      context.fill();
+      drawingContext.beginPath();
+      drawingContext.ellipse(0, i, 4.8, 1.2, 0, 0, Math.PI * 2);
+      drawingContext.fill();
     }
-    context.globalAlpha = 1;
-    context.strokeStyle = "#2B2825";
-    context.lineWidth = 0.8;
+    drawingContext.globalAlpha = 1;
+    drawingContext.strokeStyle = "#2B2825";
+    drawingContext.lineWidth = 0.8;
     for (const side of [-1, 1]) {
-      context.beginPath();
-      context.moveTo(side * 2, -13);
-      context.bezierCurveTo(side * 8, -23 + Math.sin(t * 0.002 + b.seed) * 1.5, side * 13, -27, side * 16, -31);
-      context.stroke();
+      drawingContext.beginPath();
+      drawingContext.moveTo(side * 2, -13);
+      drawingContext.bezierCurveTo(side * 8, -23 + Math.sin(t * 0.002 + b.seed) * 1.5, side * 13, -27, side * 16, -31);
+      drawingContext.stroke();
     }
-    context.restore();
+    drawingContext.restore();
   }
 
   function animationFrame(time: number) {
@@ -414,7 +415,7 @@ export function createButterflies(input: Partial<ButterflyConfig> = {}): Butterf
     const dt = Math.min(0.05, Math.max(0.001, (time - lastTime) / 1000 || 0.016));
     lastTime = time;
     const bounds = rect();
-    context.clearRect(0, 0, bounds.width, bounds.height);
+    drawingContext.clearRect(0, 0, bounds.width, bounds.height);
     fpsFrames++;
     if (time - fpsLast >= 500) {
       measuredFPS = Math.round(fpsFrames * 1000 / (time - fpsLast));
@@ -487,14 +488,13 @@ export function createButterflies(input: Partial<ButterflyConfig> = {}): Butterf
     start() {
       if (running) return;
       running = true;
-      started = true;
       lastTime = performance.now();
       frame = requestAnimationFrame(animationFrame);
       emit("ready");
     },
     pause() { if (!running) return; running = false; cancelAnimationFrame(frame); },
     resume() { this.start(); },
-    stop() { running = false; cancelAnimationFrame(frame); context.clearRect(0, 0, canvas.width, canvas.height); },
+    stop() { running = false; cancelAnimationFrame(frame); drawingContext.clearRect(0, 0, canvas.width, canvas.height); },
     destroy() {
       running = false;
       cancelAnimationFrame(frame);

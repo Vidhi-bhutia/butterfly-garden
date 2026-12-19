@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight, Copy, Github, Moon, Sun, Play, Pause, RotateCcw,
@@ -83,10 +83,11 @@ function App() {
     window.setTimeout(() => setToast(""), 1800);
   };
 
+  const selector = codeTab === "React" ? "garden" : "your-element";
   const generatedCode = `import { createButterflies } from "butterfly-garden";
 
 const garden = createButterflies({
-  container: document.querySelector("#${codeTab === "React" ? "garden" : "your-element}")!,
+  container: document.querySelector("#${selector}")!,
   count: ${count},
   theme: "${theme}",
   style: "${style}",
@@ -180,11 +181,11 @@ const garden = createButterflies({
             <aside className={`controls ${settingsOpen ? "open" : ""}`}>
               <div className="control-head"><span>Configuration</span><button onClick={reset}><RotateCcw size={14}/> Reset</button></div>
               <label>Butterfly count <b>{count}</b><input type="range" min="1" max="24" value={count} onChange={(e) => setCount(+e.target.value)}/></label>
-              <label>Size range <b>{minSize}–{maxSize}px</b><div className="range-pair">
+              <label>Size range <b>{minSize}â€“{maxSize}px</b><div className="range-pair">
                 <input type="range" min="8" max="120" value={minSize} onChange={(e) => setMinSize(Math.min(+e.target.value, maxSize))}/>
                 <input type="range" min="20" max="180" value={maxSize} onChange={(e) => setMaxSize(Math.max(+e.target.value, minSize))}/>
               </div></label>
-              <label>Flight speed <b>{speed.toFixed(1)}×</b><input type="range" min=".5" max="2.5" step=".1" value={speed} onChange={(e) => setSpeed(+e.target.value)}/></label>
+              <label>Flight speed <b>{speed.toFixed(1)}Ã—</b><input type="range" min=".5" max="2.5" step=".1" value={speed} onChange={(e) => setSpeed(+e.target.value)}/></label>
               <label>Appearance<select value={style} onChange={(e) => setStyle(e.target.value as AppearanceStyle)}>{styles.map((item) => <option key={item}>{item}</option>)}</select></label>
               <label>Colour theme<select value={theme} onChange={(e) => setTheme(e.target.value as ThemeName)}>{themes.map((item) => <option key={item}>{item}</option>)}</select></label>
               <label className="toggle-row"><span>Depth effect</span><input type="checkbox" defaultChecked/></label>
@@ -254,7 +255,7 @@ const garden = createButterflies({
           <aside className="docs-sidebar">
             <p>Documentation</p>
             {["Introduction","Installation","Quick start","Configuration","Species","Movement","Perching","Methods","Events","Frameworks","Accessibility","FAQ"].map((item, i) =>
-              <a className={i === 0 ? "active" : ""} key={item} href={`#doc-${item.toLowerCase().replace(" ","-"}`}>{item}<ChevronRight size={14}/></a>
+              <a className={i === 0 ? "active" : ""} key={item} href={`#doc-${item.toLowerCase().replace(" ","-")}`}>{item}<ChevronRight size={14}/></a>
             )}
           </aside>
           <div className="docs-content">
@@ -296,7 +297,7 @@ garden.scatterAt(window.innerWidth / 2, window.innerHeight / 2, 180);`}</code></
       <footer>
         <div className="footer-brand"><span className="brand-mark"><i/><i/></span><div><b>Butterfly Garden</b><small>Let your website come alive.</small></div></div>
         <div className="footer-links"><a href="#playground">Playground</a><a href="#collection">Collection</a><a href="#docs">Documentation</a><a href="https://www.npmjs.com/package/butterfly-garden" target="_blank" rel="noreferrer">npm <ExternalLink size={12}/></a></div>
-        <div className="footer-credit"><p>Designed and developed by <a href="https://www.vidhibhutia.xyz/" target="_blank" rel="noreferrer">Vidhi Bhutia</a></p><p>MIT License · <a href="https://github.com/Vidhi-bhutia" target="_blank" rel="noreferrer"><Github size={14}/> GitHub</a></p></div>
+        <div className="footer-credit"><p>Designed and developed by <a href="https://www.vidhibhutia.xyz/" target="_blank" rel="noreferrer">Vidhi Bhutia</a></p><p>MIT License Â· <a href="https://github.com/Vidhi-bhutia" target="_blank" rel="noreferrer"><Github size={14}/> GitHub</a></p></div>
       </footer>
       {toast && <div className="toast">{toast}</div>}
     </div>
@@ -314,7 +315,7 @@ function ButterflyPreview({ species }: { species: SpeciesName }) {
       theme: "custom",
       style: "luxury",
       size: { min: 150, max: 150 },
-      resting: { enabled: false },
+      resting: { enabled: false, duration: [3000, 8000], elements: ["button", "img"] },
       effects: { wingGlow: true, glowIntensity: 0.18, glowRadius: 3 },
       zIndex: 2
     });

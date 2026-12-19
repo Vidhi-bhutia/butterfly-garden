@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "dev": "node scripts/dev.cjs",
+    "build": "tsc -b && node scripts/build.cjs",
+    "preview": "node scripts/serve.cjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -14,10 +14,10 @@
     "react-dom": "^19.1.1"
   },
   "devDependencies": {
+    "@types/node": "^24.10.1",
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",
-    "@vitejs/plugin-react": "^5.0.4",
-    "typescript": "^5.9.3",
-    "vite": "^7.2.4"
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
   }
 }
