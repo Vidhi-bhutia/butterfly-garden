@@ -20,6 +20,8 @@ const garden = createButterflies();
 
 Butterfly Garden is a framework-independent Canvas 2D library. It creates no DOM elements per butterfly, uses independent flight physics and gentle state transitions, and can rest butterflies on real website elements.
 
+The default garden has 20 butterflies, all at the same 54px size, in a restrained palette of deep blue, forest green and burgundy.
+
 ## Features
 
 - 12 individually shaped procedural butterfly variants
@@ -64,7 +66,7 @@ export function Garden() {
     if (!ref.current) return;
     const garden = createButterflies({
       container: ref.current,
-      count: 12,
+      count: 20,
       theme: "garden"
     });
     return () => garden.destroy();

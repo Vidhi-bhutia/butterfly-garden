@@ -4,15 +4,16 @@ import { SPECIES_NAMES, THEMES, SPECIES } from "../src/species";
 
 describe("butterfly-garden configuration", () => {
   it("provides the documented defaults", () => {
-    expect(defaultConfig.count).toBe(12);
+    expect(defaultConfig.count).toBe(20);
     expect(defaultConfig.theme).toBe("garden");
     expect(defaultConfig.style).toBe("luxury");
-    expect(defaultConfig.size).toEqual({ min: 20, max: 65 });
+    expect(defaultConfig.size).toEqual({ min: 54, max: 54 });
+    expect(defaultConfig.colors).toHaveLength(3);
   });
 
   it("merges nested configuration without losing defaults", () => {
     const merged = mergeConfig(defaultConfig, { size: { max: 80 }, effects: { wingGlow: false } });
-    expect(merged.size).toEqual({ min: 20, max: 80 });
+    expect(merged.size).toEqual({ min: 54, max: 80 });
     expect(merged.effects.wingGlow).toBe(false);
     expect(merged.movement.depth).toBe(true);
   });
@@ -25,6 +26,6 @@ describe("butterfly-garden configuration", () => {
   it("contains all twelve distinct species", () => {
     expect(SPECIES_NAMES).toHaveLength(12);
     expect(new Set(SPECIES_NAMES.map((name) => SPECIES[name].shape)).size).toBeGreaterThan(10);
-    expect(THEMES.garden.length).toBeGreaterThanOrEqual(6);
+    expect(THEMES.garden).toEqual(["sapphire", "emerald", "ruby"]);
   });
 });

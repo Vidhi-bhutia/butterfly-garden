@@ -24,6 +24,7 @@ button,a{color:inherit}
 .nav-links a{font-size:14px;text-decoration:none;color:var(--muted)}
 .icon-button{width:38px;height:38px;border:1px solid var(--border);background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .hero{min-height:720px;height:92vh;max-height:880px;position:relative;display:flex;align-items:center;padding:100px 9% 30px;overflow:hidden}
+.hero-flight-zone{position:absolute;inset:0 0 0 56%;overflow:hidden;z-index:3;pointer-events:none}
 .hero-copy{max-width:760px;position:relative;z-index:5}
 .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--accent);font-weight:600;margin:0 0 18px}
 h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:600;margin:0}
@@ -113,7 +114,7 @@ footer{min-height:210px;padding:50px 5.5%;border-top:1px solid var(--border);dis
   .playground{grid-template-columns:260px minmax(0,1fr)}
 }
 @media(max-width:800px){
-  .nav{height:64px;padding:0 20px}.nav-links{display:none}.hero{height:680px;min-height:680px;padding:90px 24px 30px}.hero h1{font-size:64px}.hero-lede{font-size:16px}
+  .nav{height:64px;padding:0 20px}.nav-links{display:none}.hero{height:680px;min-height:680px;padding:90px 24px 30px}.hero-flight-zone{left:66%}.hero h1{font-size:64px}.hero-lede{font-size:16px}
   .section{padding:72px 20px}.section-heading h2{font-size:42px}.playground-section .section-heading{align-items:center}.mobile-settings{display:block;border:1px solid var(--border);background:var(--panel);height:38px;padding:0 10px;font-size:12px}
   .playground{grid-template-columns:1fr}.controls{display:none;border-right:0;border-bottom:1px solid var(--border)}.controls.open{display:block}.preview{height:400px}.preview-content{padding:42px 28px}.preview-content h3{font-size:40px}.preview-card{width:140px}.code-actions button:first-child,.code-actions button:nth-child(2){display:none}
   .species-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.species-preview{height:220px}.species-meta{padding:14px}.section-heading{align-items:center}.search-box{display:none}

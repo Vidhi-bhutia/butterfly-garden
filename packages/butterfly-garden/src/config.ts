@@ -1,14 +1,14 @@
-import { SPECIES_NAMES, THEMES } from "./species.js";
+import { THEMES } from "./species.js";
 import type { ButterflyConfig, ConfigUpdate } from "./types";
 
 export const defaultConfig: ButterflyConfig = {
   container: "body",
-  count: 12,
+  count: 20,
   style: "luxury",
   theme: "garden",
-  species: SPECIES_NAMES,
-  colors: [],
-  size: { min: 20, max: 65 },
+  species: THEMES.garden,
+  colors: ["#253858", "#315C4C", "#5D3445"],
+  size: { min: 54, max: 54 },
   movement: { speed: 1, depth: true, gliding: true, naturalVariation: true },
   resting: {
     enabled: true,

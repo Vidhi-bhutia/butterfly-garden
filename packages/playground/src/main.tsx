@@ -21,13 +21,13 @@ function App() {
   const [dark, setDark] = useState(false);
   const [running, setRunning] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [count, setCount] = useState(12);
+  const [count, setCount] = useState(20);
   const [speed, setSpeed] = useState(1);
-  const [minSize, setMinSize] = useState(20);
-  const [maxSize, setMaxSize] = useState(65);
+  const [minSize, setMinSize] = useState(54);
+  const [maxSize, setMaxSize] = useState(54);
   const [style, setStyle] = useState<AppearanceStyle>("luxury");
   const [theme, setTheme] = useState<ThemeName>("garden");
-  const [species, setSpecies] = useState<SpeciesName[]>(SPECIES_NAMES);
+  const [species, setSpecies] = useState<SpeciesName[] | null>(null);
   const [glow, setGlow] = useState(true);
   const [glowIntensity, setGlowIntensity] = useState(0.25);
   const [glowRadius, setGlowRadius] = useState(4);
@@ -43,13 +43,15 @@ function App() {
   useEffect(() => {
     if (!heroRef.current) return;
     heroGarden.current?.destroy();
+    const flightZone = heroRef.current.querySelector<HTMLElement>(".hero-flight-zone");
+    if (!flightZone) return;
     heroGarden.current = createButterflies({
-      container: heroRef.current,
-      count: 8,
+      container: flightZone,
+      count: 6,
       theme: "garden",
       style: "luxury",
-      size: { min: 22, max: 54 },
-      resting: { enabled: true, duration: [3000, 7000], elements: ["button", "h1", ".hero-copy"] },
+      size: { min: 54, max: 54 },
+      resting: { enabled: false },
       zIndex: 3
     });
     return () => heroGarden.current?.destroy();
@@ -63,7 +65,7 @@ function App() {
       count,
       theme,
       style,
-      species,
+      ...(species ? { species } : {}),
       size: { min: minSize, max: maxSize },
       movement: { speed, depth: true, gliding: true, naturalVariation: true },
       resting: { enabled: resting, duration: [3000, 8000], elements: ["button", "h3", ".preview-card", "[data-butterfly-perch]"] },
@@ -84,6 +86,7 @@ function App() {
   };
 
   const selector = codeTab === "React" ? "garden" : "your-element";
+  const speciesOption = species ? `  species: ${JSON.stringify(species)},\n` : "";
   const generatedCode = `import { createButterflies } from "butterfly-garden";
 
 const garden = createButterflies({
@@ -91,6 +94,7 @@ const garden = createButterflies({
   count: ${count},
   theme: "${theme}",
   style: "${style}",
+${speciesOption}  colors: ["#253858", "#315C4C", "#5D3445"],
   size: { min: ${minSize}, max: ${maxSize} },
   movement: { speed: ${speed}, depth: true, gliding: true, naturalVariation: true },
   resting: { enabled: ${resting}, duration: [3000, 8000] },
@@ -109,11 +113,12 @@ const garden = createButterflies({
     setSpeed(0.7 + Math.random() * 1.2);
     setStyle(styles[Math.floor(Math.random() * styles.length)]);
     setTheme(themes[Math.floor(Math.random() * themes.length)]);
+    setSpecies(null);
   };
 
   const reset = () => {
-    setCount(12); setSpeed(1); setMinSize(20); setMaxSize(65);
-    setStyle("luxury"); setTheme("garden"); setSpecies(SPECIES_NAMES);
+    setCount(20); setSpeed(1); setMinSize(54); setMaxSize(54);
+    setStyle("luxury"); setTheme("garden"); setSpecies(null);
     setGlow(true); setGlowIntensity(0.25); setGlowRadius(4); setResting(true);
     setScatterRadius(180); setScatterStrength(1); setBackground(backgrounds[0]);
   };
@@ -156,6 +161,7 @@ const garden = createButterflies({
 
       <main id="top">
         <header className="hero" ref={heroRef}>
+          <div className="hero-flight-zone" aria-hidden="true" />
           <div className="hero-copy" data-butterfly-perch>
             <p className="eyebrow">Procedural canvas animation</p>
             <h1>Let your website<br/><em>come alive.</em></h1>
@@ -187,7 +193,7 @@ const garden = createButterflies({
               </div></label>
               <label>Flight speed <b>{speed.toFixed(1)}Ã—</b><input type="range" min=".5" max="2.5" step=".1" value={speed} onChange={(e) => setSpeed(+e.target.value)}/></label>
               <label>Appearance<select value={style} onChange={(e) => setStyle(e.target.value as AppearanceStyle)}>{styles.map((item) => <option key={item}>{item}</option>)}</select></label>
-              <label>Colour theme<select value={theme} onChange={(e) => setTheme(e.target.value as ThemeName)}>{themes.map((item) => <option key={item}>{item}</option>)}</select></label>
+              <label>Colour theme<select value={theme} onChange={(e) => { setTheme(e.target.value as ThemeName); setSpecies(null); }}>{themes.map((item) => <option key={item}>{item}</option>)}</select></label>
               <label className="toggle-row"><span>Depth effect</span><input type="checkbox" defaultChecked/></label>
               <label className="toggle-row"><span>Gliding</span><input type="checkbox" defaultChecked/></label>
               <label className="toggle-row"><span>Rest on elements</span><input type="checkbox" checked={resting} onChange={(e) => setResting(e.target.checked)}/></label>
@@ -268,7 +274,9 @@ const garden = createButterflies({
             <pre><code>{`import { createButterflies } from "butterfly-garden";\n\nconst garden = createButterflies();`}</code></pre>
             <h3 id="doc-configuration">Configuration</h3>
             <div className="config-table"><div><b>Option</b><b>Default</b><b>Purpose</b></div>
-              <div><code>count</code><code>12</code><span>Number of butterflies</span></div>
+              <div><code>count</code><code>20</code><span>Number of butterflies</span></div>
+              <div><code>size</code><code>54px</code><span>Shared default size</span></div>
+              <div><code>colors</code><code>3</code><span>Deep blue, forest and burgundy</span></div>
               <div><code>style</code><code>luxury</code><span>Rendering appearance</span></div>
               <div><code>theme</code><code>garden</code><span>Curated species palette</span></div>
               <div><code>resting.enabled</code><code>true</code><span>Land on real page elements</span></div>
@@ -312,6 +320,7 @@ function ButterflyPreview({ species }: { species: SpeciesName }) {
       container: ref.current,
       count: 1,
       species: [species],
+      colors: [SPECIES[species].primary],
       theme: "custom",
       style: "luxury",
       size: { min: 150, max: 150 },

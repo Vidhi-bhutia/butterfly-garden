@@ -32,7 +32,7 @@ export const THEMES: Record<ThemeName, SpeciesName[]> = {
   royal: ["sapphire", "ruby", "amethyst", "champagne"],
   silk: ["rose-quartz", "moonstone", "champagne"],
   midnight: ["obsidian", "sapphire", "moonstone", "amethyst"],
-  garden: ["rose-quartz", "sapphire", "emerald", "citrine", "amber", "opal"],
+  garden: ["sapphire", "emerald", "ruby"],
   crystal: ["aquamarine", "opal", "moonstone", "amethyst"],
   romance: ["ruby", "rose-quartz", "champagne"],
   rainbow: SPECIES_NAMES,
